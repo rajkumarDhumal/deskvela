@@ -7,8 +7,10 @@ Each file in this folder is a complete task for one feature, written to be hande
 |:--|:--|
 | [01-better-voice.md](01-better-voice.md) | More accurate recognition, especially Indian English and names, and faster, more natural replies |
 | [02-android-companion.md](02-android-companion.md) | An Android app that is a second window onto the assistant |
+| [03-reliability.md](03-reliability.md) | Fewer fumbles: prompts for Claude Code arriving whole, browser mistakes, interrupting her |
 
-Work on one feature at a time. The two are independent, except that the phone app uses the voice pipeline.
+Work on one feature at a time. They are mostly independent: the phone app uses the voice pipeline, and the interrupting part
+of the reliability task touches the same files as the voice task.
 
 ## What you need
 
@@ -55,7 +57,7 @@ Open Claude Code in the project folder and write:
 
 > Read docs/prompts/01-better-voice.md and follow it. Start with the plan and wait for my yes.
 
-(or `02-android-companion.md`).
+(or `02-android-companion.md` or `03-reliability.md`).
 
 `CLAUDE.md` mentions `PROJECT_MASTER.md` and working notes. Those belong to the maintainer and are not in this repository.
 Use `ARCHITECTURE.md`, `TECHNICAL_DECISIONS.md` and `SECURITY.md` instead.
