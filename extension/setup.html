@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Personal AI</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body { font: 15px/1.5 system-ui; max-width: 34rem; min-width: 20rem; margin: 1.5rem auto; padding: 0 1rem; }
+      button { font: inherit; padding: 0.4rem 0.8rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Personal AI</h1>
+    <h2>1. Which sites can it reach?</h2>
+    <p id="sites"></p>
+    <button id="all">Let it reach all sites</button>
+    <p>
+      The app can then read pages, click and type on them. What it reads is sent to ChatGPT or
+      Claude. Whether it asks you before it uses a
+      site depends on the access level in the app, under “Permissions”. Without this step it
+      cannot read any page.
+    </p>
+    <h2>2. Pause</h2>
+    <p><label><input type="checkbox" id="paused" /> Do nothing in this browser for now</label></p>
+    <script type="module" src="setup.js"></script>
+  </body>
+</html>

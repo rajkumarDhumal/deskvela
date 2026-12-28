@@ -1,0 +1,89 @@
+# Shipped defaults. Do not put personal settings or secrets here.
+# Your own changes are saved in data/settings.json and override these values.
+
+[logging]
+level = "INFO"          # DEBUG, INFO, WARNING, ERROR
+max_file_mb = 5
+backup_files = 3
+
+[monitoring]
+interval_seconds = 2.0  # only sampled while the interface is connected
+
+[local]
+model = "qwen3.5-text:4b-q4_K_M"
+allow_loading = true     # false: the local model can never load, not even for a chat message
+context_length = 8192
+gpu_layers = -1          # -1: Ollama decides how many layers fit on the GPU
+keep_alive_minutes = 10  # unload after this much idle time
+thinking = false         # reasoning before each answer: better on hard questions, much slower
+flash_attention = true
+kv_cache_type = "f16"    # f16, q8_0 or q4_0: smaller values save VRAM and cost some quality
+
+[routing]
+mode = "local"           # local: never contacts the cloud. auto: may suggest Claude.
+                         # cloud: Claude only. chatgpt: ChatGPT, which may hand hard tasks to Claude
+
+[cloud]
+enabled = false          # false blocks every cloud request, whatever the mode is
+model = "opus"           # haiku, sonnet or opus. Which version: VERSIONS in backend/app/cloud/claude_cli.py
+effort = "auto"          # low, medium, high, xhigh or max; auto: what Claude Code chooses
+confirm = "when_needed"  # when_needed or always, see "Cloud requests" in ARCHITECTURE.md
+context_length = 48000   # most conversation text sent per message, in tokens; more uses up limits faster
+
+[chatgpt]
+enabled = false          # false blocks every request to OpenAI, whatever the mode is
+model = "gpt-6-luna"     # the only one a ChatGPT Go plan offers in Codex (tested 25 December 2026)
+thinking = "medium"      # low, medium or high
+delegate = true          # may hand hard tasks to Claude Sonnet or Opus; needs cloud.enabled as well
+confirm = "when_needed"  # when_needed or always
+context_length = 48000
+
+[tools]
+enabled = true                          # false: the assistant cannot see files or run anything
+apps = true                             # false: files and commands only, no other programs
+browser = true                          # websites in Brave, once the user connected it
+level = "everyday"                      # or "look" or "full": what it may do, and when it asks
+trusted_sites = []                      # sites that are opened and read without a question
+folders = ["~/Documents/PersonalAI"]    # approved folders; ~ is your user folder
+
+[voice]
+name = "Deskvela"            # say this first to send a message, for example "Deskvela, what is new?"
+voice = "bella"          # bella, heart (Kokoro), grace, hannah, amy (Piper: lighter), ava, emma, maya, zoe, clara
+speed = 1.05             # of every voice, until you choose another one for it in the app
+precise = true           # false: understands names worse, with 1.5 GB less memory
+read_answers = true
+name_needed = true       # false: whatever you say while voice is on is sent, without the name
+at_start = false         # true: voice turns on together with the app
+microphone = ""          # chosen in the app
+
+[memory]
+enabled = true           # false: nothing is remembered or looked up, and what is there is kept
+learn = true             # false: remembers only what you ask it to
+
+[watch]
+enabled = false          # watch mode: which program, window and page you use, and what you click
+keep_days = 7            # then it is deleted
+excluded_apps = []
+excluded_sites = []
+review = true            # once a day, a few shortened examples of what went wrong go to Claude
+
+[speaks_up]
+enabled = true           # false: she tells nothing by herself, except reminders and timers you set
+battery = true           # at 20 and at 10 percent
+plans = true             # a job with several steps that was left unfinished
+prompts = true           # a prompt for Claude Code that she prepared and that waits for you
+quiet_hours = true
+quiet_from = "23:00"
+quiet_to = "07:00"       # can be on the next day
+most_per_hour = 6
+
+[recall]
+enabled = false          # perfect memory: finds again what was open earlier
+keep_days = 7            # then it is deleted
+
+[conversation]
+profile = "companion"    # companion, technical, developer, analyst, writer, or one of your own
+humour = "normal"        # less, normal or more
+directness = "normal"
+formality = "normal"
+freedom = true           # Conversational Freedom Mode: open talk, no lectures

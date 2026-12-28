@@ -1,0 +1,61 @@
+# Working notes and records of one machine: kept by the developer, not published
+/PROJECT_MASTER.md
+/PROJECT_STATUS.md
+/TODO.md
+/DEVELOPMENT_LOG.md
+/docs/SYSTEM_AUDIT.md
+/docs/benchmarks.jsonl
+
+# Logs, databases and recordings
+*.log
+*.db
+*.db-*
+*.sqlite
+*.wav
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+credentials*.json
+client_secret*.json
+token*.json
+secrets/
+
+# Local user data (conversations, memories, logs, settings)
+/data/*
+!/data/.gitkeep
+
+# Model weights and runtimes
+*.gguf
+*.safetensors
+/models/blobs/
+/models/manifests/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# Rust / Tauri
+target/
+/desktop/gen/schemas/
+
+# Tools and OS
+.vscode/*
+!.vscode/extensions.json
+.claude/settings.local.json
+Thumbs.db
+desktop.ini

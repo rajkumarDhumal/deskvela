@@ -1,0 +1,58 @@
+{
+  "ollama": {
+    "version": "0.40.26",
+    "url": "https://github.com/ollama/ollama/releases/download/v0.40.26/ollama-windows-amd64.zip",
+    "sha256": "29af00634c3e9122d0c48bc4973b96b5a1fd62ce359b0a25043c36c522bfc891"
+  },
+  "codex": {
+    "version": "0.180.0",
+    "windows_package_integrity": "sha512-d2lvL89PG2IqUOoF66EeGOUP9swhXcXDrjcEUqf0oEwa6jUWbGGpi6pnZWugr4UsqsHNcPgMlA5JnHINRH6g0Q=="
+  },
+  "voice": {
+    "listen": {
+      "name": "sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming.tar.bz2",
+      "sha256": "b27b56caa981ab573c6768ba1fb54a00775b34634ac69d8950059f0b3f790eeb"
+    },
+    "listen_exact": {
+      "name": "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2",
+      "sha256": "393f8a14e2f5fb96746aaab342997a40641001fbd5bf9592a080a8329178ee96"
+    },
+    "speak_kokoro": {
+      "name": "kokoro-multi-lang-v1_0",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2",
+      "sha256": "554078e536e7f426be00f3bda601307dbc26b3baa3607af962abe61fe167c25c"
+    },
+    "speak_grace": {
+      "name": "vits-piper-en_US-lessac-high",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-lessac-high.tar.bz2",
+      "sha256": "8619d204c7005866fe4f420181dfa79622af6a6222389f0b0818d2af31e0db0e"
+    },
+    "speak_hannah": {
+      "name": "vits-piper-en_US-hfc_female-medium",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-hfc_female-medium.tar.bz2",
+      "sha256": "3fffdceb0c65bd9415a085d09c3cb88cc82f9d74a6ca453f8ce7fc5eaee81ff8"
+    },
+    "speak_amy": {
+      "name": "vits-piper-en_US-amy-medium",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-amy-medium.tar.bz2",
+      "sha256": "9a5d1fc497f85e8022b785bff5f8105203b1e33099ee6265203efc70b0cb0264"
+    },
+    "speak": {
+      "name": "sherpa-onnx-supertonic-3-tts-int8-2026-05-11",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2",
+      "sha256": "82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427"
+    },
+    "speaker": {
+      "name": "wespeaker_en_voxceleb_resnet34_LM.onnx",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/wespeaker_en_voxceleb_resnet34_LM.onnx",
+      "sha256": "ce2c5db3fb2c438f1d58de35577c951bc27ea0d41ef74968de4a480a1a59e39b"
+    },
+    "activity": {
+      "name": "silero_vad.onnx",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx",
+      "sha256": "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6"
+    }
+  }
+}

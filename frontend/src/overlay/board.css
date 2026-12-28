@@ -1,0 +1,71 @@
+/* Developer mode, after the newest page of the user's own design. Unlike her words elsewhere, these have a dark
+   card behind them, because they lie on code. */
+.column { position: absolute; display: flex; flex-direction: column; gap: 12px; animation: rise .38s cubic-bezier(.2, .9, .25, 1) backwards; }
+.glass {
+  box-sizing: border-box; padding: 18px 22px; border-radius: 22px; border: 1px solid rgb(from var(--accent) r g b / 16%);
+  background: rgb(12 19 28 / 93%); color: #f5f7f8; box-shadow: 0 18px 44px rgb(0 0 0 / 40%);
+}
+.glass h1, .glass h2, .glass p, .glass ul, .glass ol, .glass figure { margin: 0; padding: 0; }
+.glass ul, .glass ol { list-style: none; }
+.glass button {
+  min-height: 32px; margin: 0; padding: 0 13px; border: 1px solid #45525f; border-radius: 10px; background: #1d2631; font-size: 13px;
+}
+.glass button:hover { border-color: var(--accent); }
+.glass h1 { display: flex; justify-content: space-between; gap: 14px; font-size: 18px; font-weight: 600; line-height: 1.35; }
+.glass h1 span { flex: none; font-size: 14px; font-weight: 500; color: #b7c3cc; }
+.finished, .queued { font-size: 15px; line-height: 1.6; color: #b7c3cc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.queued { margin-top: 6px !important; }
+.glass li { display: flex; gap: 11px; padding: 4px 0; font-size: 16px; line-height: 1.4; color: #d3dee6; }
+.glass li i { flex: none; width: 16px; font-style: normal; text-align: center; }
+.glass li > span { min-width: 0; overflow-wrap: anywhere; }
+.glass li.now { color: var(--accent); }
+.glass li.queued { white-space: normal; margin: 0 !important; }
+.glass li.you { color: #f0cf98; font-weight: 600; }
+.glass li code { display: block; margin-top: 2px; font: 13px/1.45 'Cascadia Mono', Consolas, monospace; color: #b7c3cc; }
+
+.flow { position: relative; height: 20px; margin: 10px 0 8px; overflow: hidden; }
+.flow::before { content: ''; position: absolute; left: 0; right: 0; top: 9.5px; height: 1px; background: #45525f; }
+.flow div { position: relative; height: 100%; overflow: hidden; transition: width .8s; }
+.flow svg { position: absolute; left: 0; top: 0; width: 800px; height: 20px; }
+.flow.moves svg { animation: flow 4s linear infinite; will-change: transform; }
+.flow path { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+.flow .gold { stroke: #e6c48f; }
+@keyframes flow { to { transform: translateX(-200px); } }
+
+.answer h2, .full h2 { font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--accent); }
+.answer.you h2 { color: #f0cf98; }
+.answer p { margin: 6px 0 14px; font-size: 26px; font-weight: 600; line-height: 1.28; overflow-wrap: anywhere; }
+.answer p .now, .full .now { color: var(--lit); }
+
+.full { display: flex; flex-direction: column; min-height: 0; height: 100%; padding: 16px 0 0; }
+.full header { display: flex; align-items: center; gap: 8px; padding: 0 18px 12px 22px; border-bottom: 1px solid #26323e; }
+.full header h2 { flex: 1; }
+.full .text { position: relative; flex: 1; overflow: auto; padding: 18px 22px 40vh; scrollbar-width: thin; scrollbar-color: #45525f transparent; }
+.full .text p { margin: 0 0 14px; font-size: 23px; line-height: 1.5; color: #c3ced7; overflow-wrap: anywhere; }
+.full .text .said { color: #fff; }
+.full .text .heading { font-weight: 700; }
+.full .text .bullet { padding-left: 20px; text-indent: -20px; }
+.full .text .bullet::before { content: '•'; display: inline-block; width: 20px; text-indent: 0; color: var(--accent); }
+.full figure { margin: 0 0 18px !important; border: 1px solid #26323e; border-radius: 12px; overflow: hidden; background: #080d13; }
+.full figcaption { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px 6px 14px; font-size: 13px; color: #b7c3cc; }
+.full pre { margin: 0; padding: 10px 14px 14px; overflow: auto; font: 14px/1.55 'Cascadia Mono', Consolas, monospace; user-select: text; }
+.column .card, .column .card.wide { width: 100%; }
+.column .card div { flex-wrap: wrap; }
+.column .card button { flex: 1 0 40%; }
+.column .card .copy { border: 1px solid #45525f; background: transparent; color: #d3dee6; }
+
+.sources { position: absolute; display: flex; flex-flow: column wrap; gap: 12px; max-height: calc(100vh - 180px); }
+.page { width: 320px; box-sizing: border-box; }
+.page { position: relative; padding: 13px 16px 16px; overflow: hidden; animation: page .5s cubic-bezier(.2, .9, .25, 1) backwards; }
+.page header { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+.page header b { color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page header span { flex: none; color: #b7c3cc; }
+.page h2 { margin: 3px 0 9px; font-size: 15px; font-weight: 600; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page div { overflow: hidden; }
+.page ol { transition: transform .25s linear; }
+.page li { display: block; height: 24px; box-sizing: border-box; padding: 0 6px; overflow: hidden; border-radius: 6px; font-size: 13px; line-height: 24px; text-overflow: ellipsis; white-space: nowrap; color: #b7c3cc; }
+.page li.seen { background: rgb(from var(--accent) r g b / 14%); color: #fff; }
+.page li.marked { background: rgb(230 196 143 / 20%); color: #f7dcae; }
+.page > i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent); transition: width .2s linear; }
+@keyframes page { from { opacity: 0; translate: -30px 0; scale: .96; } }
+@media (prefers-reduced-motion: reduce) { .flow svg, .page ol, .page > i { animation: none !important; transition: none !important; } }

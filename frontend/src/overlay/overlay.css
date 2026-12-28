@@ -1,0 +1,131 @@
+:root { --accent: #9fe3da; --lit: #4dffe5; font: 13px/1.4 'Figtree Variable', 'Segoe UI', sans-serif; color: #eef2f4; background: transparent; }
+body { margin: 0; overflow: hidden; user-select: none; }
+canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Placed by its middle, on the side of her where there is room. */
+.at { position: absolute; left: 0; top: 0; width: max-content; }
+canvas, .at { will-change: transform; }
+.body {
+  position: absolute; margin: 0; padding: 0;
+  border: 0; border-radius: 26px; background: transparent; touch-action: none;
+}
+.say {
+  display: flex; align-items: center; gap: 13px; max-width: 494px; padding: 4px 8px;
+  font-size: 17px; font-weight: 800; letter-spacing: .01em; text-align: center;
+  animation: rise .38s cubic-bezier(.2, .9, .25, 1) backwards;
+}
+/* No box behind the words (the user's wish), so the letters carry their own dark: an edge of which one half is outside
+   of each letter, and a glow around it that is dense near the letters. */
+.say > span {
+  overflow-wrap: anywhere; color: #fff; paint-order: stroke fill; stroke-linejoin: round;
+  -webkit-text-stroke: calc(2 * var(--outline, 4px)) #05080c;
+  filter: drop-shadow(0 0 3px rgb(5 8 12 / 95%)) drop-shadow(0 1px 7px rgb(5 8 12 / 85%));
+}
+.say span span { transition: color .12s; }
+.say .now { color: var(--lit); }
+.say .next { color: #d3dee6; }
+.say button, .controls button {
+  flex: none; min-height: 32px; margin: 0; padding: 0 12px; border-radius: 8px;
+  border: 1px solid #45525f; background: #1d2631;
+}
+.say button:hover, .controls button:hover { border-color: var(--accent); }
+.controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 264px; }
+.controls button { min-height: 36px; margin: 0; padding: 0; border-radius: 10px; background: #111821; }
+
+.card {
+  width: 340px; box-sizing: border-box; padding: 18px; border-radius: 16px; border: 2px solid #e6c48f;
+  background: #0b1016; color: #fff;
+  box-shadow: 0 0 0 4px rgb(11 16 22 / 85%), 0 18px 40px rgb(0 0 0 / 45%);
+  animation: card .55s cubic-bezier(.25, 1.35, .45, 1) backwards;
+}
+.card.wide { width: min(520px, 94vw); }
+.card h1 { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.card p { margin: 6px 0 0; font-size: 14px; color: #d3dee6; }
+.card pre {
+  max-height: min(42vh, 340px); overflow: auto; margin: 12px 0 0; padding: 0 6px 0 0; font: 600 17px/1.45 'Figtree Variable', 'Segoe UI', sans-serif;
+  white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: var(--accent) #1d2631;
+}
+.card .more { font-size: 14px; font-weight: 500; color: #d3dee6; }
+.card .all { min-height: 0; margin-top: 10px; padding: 4px 0; border: 0; background: none; color: var(--accent); font-size: 14px; }
+.card div { display: flex; gap: 10px; margin-top: 14px; }
+.card button { flex: 1; min-height: 44px; border-radius: 10px; font-size: 16px; font-weight: 700; }
+.card .read { border: 1px solid var(--accent); background: transparent; color: var(--accent); }
+.card .yes { border: 1px solid #e6c48f; background: transparent; color: #f0cf98; }
+.card .no { border: 0; background: #f4f5f6; color: #10161d; font-weight: 600; }
+
+.wing { width: 140px; margin: 0; padding: 0; list-style: none; color: #f5f7f8; font-variant-numeric: tabular-nums; }
+.wing li { margin-bottom: 10px; animation: from-left .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+.wing.right li { animation-name: from-right; }
+.wing li:nth-child(2) { animation-delay: .05s; }
+.wing li:nth-child(3) { animation-delay: .1s; }
+.wing li:nth-child(4) { animation-delay: .15s; }
+.wing li:nth-child(5) { animation-delay: .2s; }
+.wing div {
+  display: flex; justify-content: space-between; font-size: 12px;
+  text-shadow: 0 0 2px #070b10, 0 0 2px #070b10, 0 0 3px #070b10, 0 1px 8px rgb(7 11 16 / 80%);
+}
+.wing div span, .stack h2 { font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.wing i { display: block; height: 2px; margin-top: 4px; background: #56636f; box-shadow: 0 0 0 1px rgb(7 11 16 / 85%); }
+.wing b { display: block; height: 2px; background: var(--accent); transition: width .6s; }
+.wing .hot div { color: #f0cf98; }
+.wing .hot b { background: #e6c48f; }
+.stack { padding: 12px 14px 4px; border-radius: 14px; border: 1px solid #333f4c; background: rgb(11 16 22 / 92%); }
+.stack h2 { margin: 12px 0 8px; }
+.stack .controls { grid-template-columns: 1fr 1fr; width: 140px; }
+.notch {
+  position: absolute; margin: -10px 0 0 76px; padding: 1px 7px; border-radius: 7px; pointer-events: none;
+  background: #e6c48f; color: #0b1016; font-size: 11px; font-weight: 700;
+}
+.game {
+  position: fixed; right: 6px; bottom: 6px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent); border: 2px solid #fff;
+}
+
+/* The look with a face, after the user's design "Luna in use" (D115) */
+:root[data-look=face] { --accent: #d6eeff; --lit: #8fd0ff; }
+[data-look=face] .body { border-radius: 50%; }
+[data-look=face] .notch { margin: 0; translate: -50% -50%; border-radius: 10px; background: #f0c98d; }
+[data-look=face] .say { font-size: 18px; max-width: 640px; }
+[data-look=face] .card { border-radius: 22px; border: 0; background: rgb(14 12 17 / 95%); box-shadow: 0 18px 40px rgb(0 0 0 / 45%); }
+[data-look=face] .card button { border-radius: 22px; }
+[data-look=face] .card .yes { border-color: transparent; background: rgb(255 255 255 / 12%); color: #ffdba6; }
+[data-look=face] :is(.say, .controls) button { border-radius: 18px; border-color: rgb(255 255 255 / 16%); background: rgb(14 12 17 / 93%); }
+[data-look=face] .controls { grid-template-columns: 1fr 1fr; width: 190px; }
+[data-look=face] .stack .controls { width: 150px; }
+[data-look=face] .stack { border-radius: 22px; border: 0; background: rgb(14 12 17 / 95%); }
+/* A dark cushion without an edge behind the numbers */
+[data-look=face] .at > .wing { position: relative; isolation: isolate; }
+[data-look=face] .at > .wing::before {
+  content: ''; position: absolute; inset: -6px -8px; z-index: -1; border-radius: 26px;
+  background: rgb(12 10 14 / 86%); box-shadow: 0 0 22px 20px rgb(12 10 14 / 86%);
+}
+[data-look=face] .wing div { font-size: 13px; }
+[data-look=face] .wing div span { font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+[data-look=face] .wing i { height: 3px; border-radius: 2px; background: rgb(255 255 255 / 14%); }
+[data-look=face] .wing b { height: 3px; border-radius: 2px; }
+.status {
+  position: absolute; display: flex; align-items: center; gap: 6px; translate: -50% 0; white-space: nowrap; pointer-events: none;
+  padding: 5px 11px; border-radius: 14px; background: rgb(14 12 17 / 93%); font-size: 13px; font-weight: 500; color: #fff;
+}
+.at > .status { position: static; width: max-content; margin: 4px auto 0; translate: 0; }
+.status svg { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }
+.status svg rect { fill: #fff; }
+.status .mute { stroke: #ffc2b8; }
+.status .mute rect { fill: none; }
+
+@keyframes rise { from { opacity: 0; translate: 0 10px; } }
+@keyframes card { from { opacity: 0; translate: 0 26px; scale: .94; } }
+@keyframes from-left { from { opacity: 0; translate: 26px 0; } }
+@keyframes from-right { from { opacity: 0; translate: -26px 0; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* What she points at. Dark and light together can be seen on every background. */
+.pointed {
+  position: fixed; box-sizing: content-box; margin: -7px; padding: 4px; border: 3px solid #ffd166; border-radius: 10px;
+  outline: 2px solid #000a; box-shadow: 0 0 0 5px #000a, 0 0 26px 8px #ffd166aa; pointer-events: none;
+  animation: point 1.1s ease-in-out infinite alternate;
+}
+@keyframes point { to { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .pointed { animation: none; } }

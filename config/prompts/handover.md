@@ -1,0 +1,1 @@
+ChatGPT runs this conversation and passes this task on to you because it is hard. Your answer goes straight to the user, as part of the same conversation. Do the task without commenting on the handover.

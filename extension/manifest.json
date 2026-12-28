@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Personal AI",
+  "version": "0.6.0",
+  "description": "Lets your Personal AI app open, read and use web pages in this browser, on the sites you allow.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArs+N6KdEGyiaOnuP6p7HaT0df7HGu89/4EIJqd/ajiCxErciQeB1jlVBHRJVtez3L2Ov7+pcOpI3dG+2gjXQIqS570lvfKXAPVYvPVR0SDL8u84RV8mPJQBXhS2JB2I/4uRrUmBNQ8PIoRfZDTuU44WFIhp43Yp1sLzEOj6bvTA9wqjk5dFUpPlshCLWoivLeovbsa5OKbPo8M5DMVw5pRY/MxV8WVDPS/LUzuh9/QuPpTSZ0dZWZfVzEiefnQwhQKc+wIot9uD5LIfe1mcKL6IcFYIiVZWO3fWldFm8ZRRHnq+yEosTESxY7zGuFsFYpHE9qvB1a91kn9U9sbdynQIDAQAB",
+  "minimum_chrome_version": "120",
+  "incognito": "not_allowed",
+  "permissions": ["nativeMessaging", "scripting", "tabs", "storage", "alarms"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "options_page": "setup.html",
+  "action": { "default_popup": "setup.html", "default_title": "Personal AI" }
+}

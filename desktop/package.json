@@ -1,0 +1,11 @@
+{
+  "name": "personal-ai-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "tauri dev",
+    "build:debug": "tauri build --debug --no-bundle",
+    "build": "tauri build"
+  },
+  "devDependencies": { "@tauri-apps/cli": "^2.13.1" }
+}
