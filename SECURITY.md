@@ -97,6 +97,8 @@
   ask in both directions. If the user refuses to send an answer, ChatGPT does not get it later either.
 - The voice check is a filter, not a lock. A recording or a good imitation can pass, and about 1 in 200
   other voices did in tests with 1.5 s of speech.
+- Names are put right by their sound (D139), so a message can contain a name that was not said. The user sees the text, and what was heard
+  goes along as a second reading. Answers to questions and "stop" never use the text that was put right.
 - For 8 seconds after an answer, what the user says to somebody else is taken as a message.
 - With "all sites" allowed in Brave, only this app's own rules limit the extension.
 - "Allow all reading" leaves out sites that look private or are open. That list cannot be complete.

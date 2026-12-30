@@ -34,7 +34,8 @@ backend/   FastAPI on 127.0.0.1, random port
                      (when those ask), preferences (what the user wants each time)
     runner.py        permission, approval, execution and log for every tool call
     routes.py        folders, log, decisions, and /mcp for Claude Code and Codex
-  app/voice/         engine (speech models), listener (sentences, whose voice), early (begins to understand during a pause), answers (what counts
+  app/voice/         engine (speech models), cohere (the one for whole sentences), listener (sentences, whose voice), early (begins to
+                     understand during a pause), names and sounds (names by their sound, D139), answers (what counts
                      as yes), speakable (text for reading aloud), speaking (the
                      voices: Kokoro, Piper and Supertonic), routes (/voice)
   app/providers/     the interface every model provider implements
@@ -178,7 +179,9 @@ user does take it from `Watcher`, never from the screen by themselves.
   that question and calls `ToolService.decide` itself. The words are kept in `actions.spoken`.
 - The preview before a message goes to a company has the id `send`. The backend judges the answer, and
   the interface sends the message.
-- The models take about 1.1 GB. They are loaded when voice is turned on and removed when it is off.
+- The quick model always listens. For sentences the small Cohere model does too, and its text counts (D138). Then names that only
+  sound like a known one are put right (D139). A yes, a no and a stop are taken from what the models wrote, before that.
+- The models take 1 to 2.5 GB. They are loaded when voice is turned on and removed when it is off.
 
 ## Extension points
 - New tool: add a `Tool` in `app/tools/` and list it in `TOOLS` in `runner.py`.
