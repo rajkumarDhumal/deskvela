@@ -321,7 +321,8 @@ def spoken_names(programs: tuple[Program, ...], open_now: list[str]) -> list[str
         if _NOT_SPOKEN.search(name) or not 1 <= len(words) <= 4 or sum(map(len, words)) < 4:
             continue
         names.setdefault(" ".join(words).casefold(), " ".join(words))
-        if len(words) == 3 and all(word[0].isalpha() for word in words):  # "VS Code"
+        # "VS Code", but nobody says "Go War" for "God of War".
+        if len(words) == 3 and all(word[0].isupper() for word in words):
             short = f"{words[0][0]}{words[1][0]} {words[2]}".strip()
             names.setdefault(short.casefold(), short)
     return list(names.values())

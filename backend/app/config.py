@@ -193,7 +193,7 @@ class VoiceSettings(Section):
     words: list[Word] = Field(default_factory=lambda: list(EXPECTED_WORDS), max_length=40)
     corrections: list[Correction] = Field(
         default_factory=lambda: [
-            Correction(heard="self-employment", meant="self-improvement"),
+            Correction(heard="self-employment mode", meant="self-improvement mode"),
         ],
         max_length=MOST_CORRECTIONS,
     )
@@ -205,6 +205,11 @@ class VoiceSettings(Section):
         if isinstance(given, dict):
             return {key: value for key, value in given.items() if key != "speaker"}
         return given
+
+    @property
+    def expected(self) -> list[str]:
+        """What the user is likely to say: her name, their own words, and what corrections mean."""
+        return [self.name, *self.words, *(correction.meant for correction in self.corrections)]
 
     @property
     def own_speed(self) -> float:

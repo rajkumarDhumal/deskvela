@@ -429,6 +429,23 @@ test('a sentence that goes on after a pause ends the reply and is sent', () => {
   expect(chat.done).toHaveLength(3)
 })
 
+test('it goes on in the same way if both pieces together have the name', () => {
+  heard({ text: 'Luna, open Steam', message: 'Open Steam', start: 5 })
+  chat.busy = true
+  speaks()
+  const both = { text: 'Luna, open Steam. Thanks.', message: 'Open Steam. Thanks.', joined: 5 }
+  heard({ ...both, start: 7, alone: 'Thanks.' })
+  expect(chat.done).toEqual(['send Open Steam'])
+  speaks()
+  const rest = { alone: 'and the notes', alone_other: 'and the boats' }
+  heard({ text: 'Luna, open Steam and the notes', message: 'Open Steam and the notes', other: 'x', start: 9, joined: 5, ...rest })
+  expect(chat.done).toEqual(['send Open Steam', 'stop'])
+  chat.busy = false
+  side.send = (text, other) => chat.done.push(`send ${text}, or ${other}`)
+  reconnect()
+  expect(chat.done.at(-1)).toBe('send and the notes, or and the boats')
+})
+
 test('neither others, nor thanks, nor a later sentence end the reply', () => {
   vi.useFakeTimers()
   heard({ message: 'Open Steam' })

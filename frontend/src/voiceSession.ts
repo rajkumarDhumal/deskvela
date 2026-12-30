@@ -530,11 +530,12 @@ export class VoiceSession {
   }
 
   /** The user goes on after a pause, or talks while she speaks. That needs no name, but it has to be
-   *  their voice, and more than a "yeah" if it interrupts her. */
-  private cutsIn(heard: Heard): boolean {
-    if (!heard.own || heard.message !== null || heard.question || this.question) return false
-    if (words(heard.text).every((word) => TALK.has(word))) return false // "yeah, thanks"
-    return ((this.goesOn || !!this.chat?.waits) && !!this.chat?.busy) || (this.overHer && words(heard.text).length >= 3)
+   *  their voice, and more than a "yeah" if it interrupts her. `again`: a name in it belongs to the
+   *  piece before, which was sent already. */
+  private cutsIn(heard: Heard, said: string, again: boolean): boolean {
+    if (!heard.own || (heard.message !== null && !again) || heard.question || this.question) return false
+    if (words(said).every((word) => TALK.has(word))) return false // "yeah, thanks"
+    return ((this.goesOn || !!this.chat?.waits) && !!this.chat?.busy) || (this.overHer && words(said).length >= 3)
   }
 
   private onMessage(heard: Heard): void {
@@ -542,7 +543,8 @@ export class VoiceSession {
     // The piece before was sent already, so only the rest is new.
     const again = heard.joined !== undefined && heard.joined !== null && heard.joined === this.sentStart
     const said = again ? (heard.alone ?? '') : heard.text
-    if (said && this.cutsIn(heard) && (this.chat?.busy || !inWindow)) return this.sendInstead(said, heard.other)
+    let other = (again ? heard.alone_other : heard.other) ?? null
+    if (said && this.cutsIn(heard, said, again) && (this.chat?.busy || !inWindow)) return this.sendInstead(said, other)
     const repeated = heard.message === null && !inWindow && !heard.question && (heard.maybe || heard.own) ? this.repeats(said) : null
     if (repeated === 'sentence' && !heard.own) return
     let text = (again ? null : heard.message) ?? (inWindow || repeated === 'sentence' ? said : repeated === 'call' ? '' : null)
@@ -551,8 +553,8 @@ export class VoiceSession {
       if (heard.question) return
       const own = `I heard “${said}”. Say “${this.state.name}” first.`
       // The words of others are not shown.
-      const other = 'I heard speech, but it did not sound like your voice, and without my name.'
-      this.set({ note: heard.own ? own : other })
+      const others = 'I heard speech, but it did not sound like your voice, and without my name.'
+      this.set({ note: heard.own ? own : others })
       return
     }
     if (text && !heard.own && !(this.pressed && this.inWindow)) {
@@ -563,7 +565,6 @@ export class VoiceSession {
       return
     }
     const before = this.release()
-    let other = again ? null : (heard.other ?? null)
     if (before.text && text) ({ text, other } = joined(before, { text, other }))
     this.voice.silence()
     if (this.question) this.readOpenQuestion()

@@ -19,6 +19,7 @@ export interface Heard {
   stop: boolean
   start?: number // identifies this sentence
   alone?: string // without the short piece before it
+  alone_other?: string | null // what else was understood there
   joined?: number | null // the start of that piece, if it is a part of the text
   ended?: boolean // false: it sounds as if it stopped in the middle
   more?: boolean // the user was talking again when this was understood

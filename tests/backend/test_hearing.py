@@ -131,8 +131,11 @@ def test_what_never_becomes_a_correction(heard):
 
 def test_the_first_one_is_there_from_the_start():
     assert [(c.heard, c.meant) for c in VoiceSettings().corrections] == [
-        ("self-employment", "self-improvement")
+        ("self-employment mode", "self-improvement mode")
     ]
+    assert correct("How is self-employment taxed?", VoiceSettings().corrections) == (
+        "How is self-employment taxed?"
+    )
 
 
 async def test_what_the_user_explains_is_learned(luna):

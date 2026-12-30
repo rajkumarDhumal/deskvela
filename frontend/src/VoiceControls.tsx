@@ -226,7 +226,7 @@ export function VoicePage({ api, session }: { api: Api; session: VoiceSession })
               <Check
                 on={status.precise}
                 onChange={(precise) => void save({ precise }, true)}
-                hint="Above all names. Takes about 1.5 GB more memory and about a second more for each sentence."
+                hint="Fewer wrong words, above all in names. Takes up to 1.5 GB more memory and a little longer for each sentence."
               >
                 Understand me more accurately
               </Check>

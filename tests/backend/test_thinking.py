@@ -136,6 +136,20 @@ def test_names_from_her_answers_are_expected():
     assert not {"I'm", "Secret Code", "Monday", "Sure", "Want"} & set(found)
 
 
+def test_the_names_in_a_list_are_found_with_their_first_word():
+    mails = "Three:\n* **Priya Sharma**: the invoice\n- Ananya: photos\n2. Ravi Kumar wrote"
+    assert names([mails]) == ["Priya Sharma", "Ananya", "Ravi Kumar"]
+    assert names(["What I can do:\n- Open the door\n- Close it\n- Nothing"]) == []
+
+
+def test_a_name_at_the_start_of_a_sentence_is_whole():
+    said = "Priya Sharma wrote to you. Ananya's slides are late. The door is open. I'm sorry."
+    assert names([said]) == ["Priya Sharma", "Ananya"]
+    assert names(["I clicked “Save”, then “Open”, in “Obsidian”."]) == ["Obsidian"]
+    said = "I moved the meeting with Priya Sharma to Friday. Priya will join by phone."
+    assert set(names([said])) >= {"Priya Sharma", "Priya"}  # the surname stays
+
+
 async def test_wrong_guesses_teach_no_names(chat):
     conversation = await say(chat, "Tell me about Vela")
     await say(chat, "That's not what I said", conversation)

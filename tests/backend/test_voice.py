@@ -849,6 +849,7 @@ async def test_the_words_of_the_user_are_expected_at_once(monkeypatch):
     await asyncio.sleep(0.1)
     task.cancel()
     assert told == [
+        ["Deskvela", "Claude Code"],  # her name does not wait for the programs
         ["Deskvela", "Claude Code", "Paint"],
         ["Deskvela", "Claude Code", "War Thunder", "prompt", "Paint"],
         ["Deskvela", "Claude Code", "War Thunder", "prompt", "Claude Design", "Paint"],
