@@ -8,7 +8,6 @@ import threading
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import replace
 from pathlib import Path
 from typing import Any, Literal
 
@@ -17,7 +16,7 @@ from pydantic import BaseModel, Field
 from starlette.websockets import WebSocketState
 
 from app.auth import authenticate
-from app.config import VoiceSettings
+from app.config import Correction, VoiceSettings
 from app.desktop import programs, uia, win32
 from app.tools import ToolService
 from app.voice import topic
@@ -252,31 +251,54 @@ class Conversation:
         if self._lessons:
             return self._learn(self._lessons, sentence)
         self._note_clear(sentence)
-        # A "stop" and the answer to a question are taken as they were heard.
-        stop = is_stop(sentence.text, self._name, self._voice.print.names)
-        said, fixes = sentence, self._settings().corrections
-        sentence = replace(said, text=correct(said.text, fixes), joined=correct(said.joined, fixes))
-        text, names = sentence.text, self._voice.print.names
+        fixes, known = self._settings().corrections, self._voice.engine.names
+        names = self._voice.print.names | _called(self._name, fixes)
+
+        def stops(text: str, *others: str) -> bool:
+            """Taken as it was heard, like the answer to a question. One of the two models is
+            enough, because it only ever stops."""
+            return is_stop(text, self._name, names) or any(
+                is_stop(other, self._name, names, clearly=True) for other in others
+            )
+
+        stop = stops(sentence.text, sentence.second, sentence.plain)
+        # Everything else may be put right: what the user corrected, and names by their sound.
+        first, second = (
+            correct(text, fixes) for text in (sentence.text, sentence.second or sentence.plain)
+        )
+        together, too = (correct(text, fixes) for text in (sentence.joined, sentence.joined_second))
+        alone = text = known.repair(first, second)
+        message, way = after_name(text, self._name, names), "yes"  # empty if only the name was said
+        heard_as, other = first, second
         needed = OWN_VOICE_SHORT if sentence.seconds < SHORT else OWN_VOICE_MESSAGE
         own = self._voice.print.known and sentence.similarity >= needed
-        message = after_name(text, self._name, names)  # empty if only the name was said
-        way = "yes"
         # "Luna", a pause, and the rest. Together they are understood better, even if the name alone
-        # was understood too: "Open Work Under" became "Luna, open War Thunder".
-        joins = message is None and sentence.joined and not stop
-        if joins and (together := after_name(sentence.joined, self._name, names)):
-            text, message, way = sentence.joined, together, "joined"
-            stop = is_stop(text, self._name, names)
+        # was understood too: "Open Work Under" became "Luna, open War Thunder". Or only the model
+        # understood the name whose text does not count, which then has to be clear.
+        ways = (
+            ("joined", together, too, False),
+            ("joined", too, together, True),
+            ("other model", second, first, True),
+        )
+        for how, reading, opinion, clearly in ways if message is None and not stop else ():
+            right = known.repair(reading, opinion)
+            called = after_name(right, self._name, names, clearly)
+            if called or (called == "" and how != "joined"):
+                text, message, way, heard_as, other = right, called, how, reading, opinion
+                if how == "joined":
+                    stop = stops(sentence.joined, sentence.joined_second)
+                break
         free = own and not self._question and not self._settings().name_needed
         if message is None and free and len(words(text)) > 1:
             message, way = text, "not needed"
         heard = {"type": "heard", "text": text, "own": own, "stop": stop, "message": message}
         heard["ended"] = sentence.ended
-        # The second opinion helps to guess what was really said.
-        other = correct(said.second or said.plain, fixes)
-        heard["other"] = other if words(other) != words(text) and way != "joined" else None
+        # Helps to guess what was really said: the other reading, or this one as it was before a
+        # name was put right.
+        heard["other"] = _differs(text, other, heard_as)
         # If the interface sent the piece before already, it only takes the rest.
-        heard |= {"start": sentence.start, "alone": sentence.text}
+        heard |= {"start": sentence.start, "alone": alone}
+        heard["alone_other"] = _differs(alone, second, first)
         # The name takes a third of a second, too short to know a voice. This only says that it is
         # not clearly somebody else, and only lets the app listen for a sentence.
         heard["maybe"] = self._voice.print.known and sentence.similarity >= OWN_VOICE_AGAIN
@@ -291,7 +313,7 @@ class Conversation:
             "open" if self._question else "none",
         )
         if self._question and sentence.start >= self._asked_at - EARLY:
-            heard |= self._answer(self._question, said)
+            heard |= self._answer(self._question, sentence)
             result = heard.get("decision") or f"not counted because of the {heard.get('unclear')}"
             log.info("As an answer: %s%s", result, ", heard twice" if sentence.twice else "")
         return heard
@@ -373,6 +395,17 @@ class Conversation:
             spoken = "no" if decision == "decline" else said
             self._tools.decide(question_id, decision, spoken)
         return answer
+
+
+def _differs(text: str, *readings: str) -> str | None:
+    """The first reading that has other words than the text."""
+    return next((each for each in readings if each and words(each) != words(text)), None)
+
+
+def _called(name: str, fixes: list[Correction]) -> set[str]:
+    """What the user corrected into the name, in the form of the names that were taught."""
+    heard = (words(fix.heard) for fix in fixes if words(fix.meant) == words(name))
+    return {"".join(said).replace("oo", "u") for said in heard if len(said) <= 2}
 
 
 @voice_router.websocket("/voice")
@@ -467,16 +500,20 @@ async def _expect_names(
     names: list[str] = []
     looked, told = -float(NAMES_SECONDS), None
     while True:
-        if time.monotonic() - looked >= NAMES_SECONDS:
-            with contextlib.suppress(uia.Gone, OSError):
-                names = await uia.on_worker(look)
-            looked = time.monotonic()
-        meant = [correction.meant for correction in settings().corrections]
-        own = [settings().name, *settings().words, *meant]
-        own += topic.names(lately())
+        own = [*settings().expected, *topic.names(lately())]
         if (now := [*own, *names]) != told:
-            voice.engine.expect(now, len(own))
+            await asyncio.to_thread(voice.engine.expect, now, len(own))
             told = now
+        # Her name and the user's words do not wait until all programs are found.
+        if time.monotonic() - looked >= NAMES_SECONDS:
+            looked = time.monotonic()
+            try:
+                names = await uia.on_worker(look)
+            except (uia.Gone, OSError):
+                pass
+            except Exception:  # or nothing new would be expected any more
+                log.exception("The names of the programs could not be read")
+            continue
         await asyncio.sleep(WORDS_SECONDS)
 
 

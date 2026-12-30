@@ -120,3 +120,28 @@ def test_two_sentences_do_not_get_each_others_text(heard):
     [two] = feed(2, 1)
     assert (one.text, two.text) == ("Open Steam.", "And now the other one.")
     assert len(engine.log) == 2 and two.start > one.start
+
+
+def test_a_quiet_sentence_after_a_loud_noise_is_not_taken_for_silence(tmp_path):
+    engine, given = SpeechEngine(tmp_path), []
+    detector = Detector(0.7)
+    engine.detector = lambda pause=0.7: detector
+    engine.transcribe, engine.voice_print = lambda *given: "", lambda samples: USER
+    listener = Listener(engine, VoicePrint(tmp_path / "print.json"))
+    inner = detector.accept_waveform
+    detector.accept_waveform = lambda window: given.append(np.abs(window).max()) or inner(window)
+    detector.is_speech_detected = lambda: detector.talking
+    detector.talking = False
+
+    def hear(seconds, level):
+        given.clear()
+        listener.feed(np.full(int(seconds * RATE), level * 32767, dtype="<i2").tobytes())
+        return given[-1]
+
+    hear(0.1, 0.9)  # a door
+    hear(3, 0)
+    assert hear(0.3, 0.02) == pytest.approx(0.3, rel=0.05)  # as loud as any other speech
+    # While somebody speaks, a pause does not make the room louder.
+    hear(0.5, 0.2)
+    detector.talking = True
+    assert hear(1, 0.004) < 0.02

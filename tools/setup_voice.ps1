@@ -14,6 +14,8 @@ New-Item -ItemType Directory -Force $folder | Out-Null
 foreach ($part in $pins.PSObject.Properties) {
     $pin = $part.Value
     $target = Join-Path $folder $pin.name
+    # Still used where it is and its successor is not, but nobody has to download it any more.
+    if ($pin.replaced_by) { continue }
     if (Test-Path $target) { "Already installed: $($pin.name)"; continue }
     $download = Join-Path $folder "$([IO.Path]::GetFileName($pin.url)).download"
     & curl.exe -L --fail --silent --show-error --retry 5 -C - -o $download $pin.url

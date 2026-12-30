@@ -38,6 +38,13 @@ Nothing here is proven for this user until it is measured on this laptop.
 - Making the sound of a headset fuller ([BBWEXNet](https://eagomez2.github.io/mic-enhancer-demo) and others) starts at 16 kHz, which these earbuds deliver
   already. No source shows that it helps recognition.
 
+- **Taken** (30 December): [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) (Apache 2.0) as the second model (D138), and
+  matching by sound again, for another reason than before: the text itself is put right (D139).
+- Recordings of Indian English without an account: [Monsoon en-IN](https://huggingface.co/datasets/VoiceArena/MonsoonASR-Open-ASR-leaderboard-en-IN) (CC BY 4.0, 1,444 people talking freely, newer
+  than the quick model) and [SD-QA](https://github.com/ffaisal93/SD-QA) (Apache 2.0, questions). Common Voice asks for no copies elsewhere, and the quick model was trained on it.
+- Names chosen by their sound could also be what a model is told: with the three nearest names Qwen3-ASR 0.6B finds 57 instead of 36 % of them, says
+  [2612.29323](https://arxiv.org/html/2612.29323). Not tried, because the new model takes no names.
+
 ## 5b End of a sentence
 - [Smart Turn v3](https://www.daily.co/blog/announcing-smart-turn-v3-with-cpu-inference-in-just-12ms/): listens to the sound itself, 8 MB, BSD-2, 23 languages, 12 to 60 ms on a processor (vendor).
   Tried on 27 December and not taken: it found a quarter of the cut sentences, our rule 22 of 28 (D91). It looks at the last 8 seconds of sound. No official number for English.

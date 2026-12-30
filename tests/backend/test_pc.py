@@ -992,6 +992,8 @@ def test_names_for_the_speech_recognition():
     assert names[:2] == ["Task Manager", "War Thunder"]
     assert "VS Code" in names and "Visual Studio Code" in names
     assert all(re.fullmatch(r"[A-Za-z0-9 ]+", name) for name in names)
+    others = tuple(programs.Program(name, "") for name in ("God of War", "VLC media player"))
+    assert programs.spoken_names(others, []) == ["God of War", "VLC media player"]  # no "Go War"
 
 
 def test_the_use_of_the_plans_is_told():

@@ -1195,3 +1195,92 @@ result is used; if the user went on, it is thrown away.
 - Reports of a research are saved in "Research reports" instead of "Luna reports".
 - The video for the README is recorded with a clock of its own: the page only moves on when a frame was photographed. A recording in
   real time showed about 15 pictures a second and stuttered.
+
+## D138: a small model from Cohere is the second one that listens (30 December 2026, changes D83 and D118)
+Cohere Transcribe 2 Nano (4 December 2026, 450 million parameters, Apache 2.0) takes the place of Qwen3-ASR. It is told no names; its
+text counts unless it makes no sense, and the quick model's text goes along as the second opinion, as with "Best hearing" (D122).
+
+- Together with D139, on 120 questions of 10 Indian speakers that nothing was tuned on (D141): 7.0 instead of 9.0 wrong words in 100,
+  and 26 instead of 22 of 31 names, in half the time. All results are in `docs/plans/better-recognition.md`. When people talk freely there
+  is no clear difference, and none in sentences over ten seconds (4.3 and 4.7 wrong words in 100), so these stay with the quick model.
+- "Best hearing", the large model of the same makers, stays as it was. Whether the small one is as good is open: the Mac that this was
+  measured on had memory for only 16 recordings with the large one, which is too few to tell (4.1 wrong words in 100, and 4.9 with the
+  small one). By the makers' numbers the small one is better in all of their English tests.
+- It takes about 1.2 GB of memory while it works, against 1.4 GB, and is loaded with 2.4 GB free.
+- Its files take 0.9 GB, as those of Qwen3-ASR do. The setup leaves these where they are, so whoever has them needs 0.9 GB more until
+  they delete the folder `sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25`.
+- It runs directly in onnxruntime (`voice/cohere.py`), as Kokoro does. sherpa-onnx 2.0.4 opens its files without an error and then
+  returns an empty text for every sentence, so it must never get them. The next version should be able to do it.
+- `setup_voice.ps1` downloads it instead of Qwen3-ASR. Who has only Qwen3-ASR keeps it until the setup runs again.
+- A sentence under a second, an answer to a question, and everything above ten seconds is left to the quick model, as before.
+
+## D139: names are found by how they sound (30 December 2026, changes D49 and D92)
+Nearly every wrong name was the right sound in another spelling: "Arav Deshmukh", "Radhunathan", "Tori" for Tauri, "Postgaz", "clawed
+code", "hollow night". `voice/names.py` compares each stretch of words with all known names (the user's words, names from the newest
+answers, up to 400 in all with the programs) and writes the name if the sounds are nearly the same. The sounds come from espeak-ng,
+which the voices need anyway; v and w, t and th and other pairs that Indian English does not tell apart count as close.
+
+- This is not the experiment of 28 December that was taken out again (`docs/RESEARCH.md`, 5a). There, such names were a hint for
+  Claude, who understood without it. Here the text itself is put right, which the user sees and which the app compares with names of
+  programs and with her own name before any model reads it.
+- The shorter a name, the closer it has to sound: 10 % of its sounds may be different in a short one, 20 % in a long one. If two names
+  fit about equally well, none is taken.
+- Ordinary words are left alone. `config/ordinary_words.txt` has the 12,000 commonest words of Tatoeba (CC BY 2.0 FR). A name that is
+  itself one of them (Weather, Teams) is not looked for, because the models know the word. Several ordinary words are only a name if
+  they sound almost the same ("cloud code").
+- If the other model wrote a name just where this one wrote something else, a rougher likeness is enough. Only there: a first version
+  took the name as confirmed for the whole sentence, and "Tell Claude Code to close the tab" became "... to Claude the tab".
+- A part of a name is never made longer: "Siddharth" may be another one than "Siddharth Rao".
+- A name does not reach across a comma or a full stop ("Personally, I" is not Personal AI) and does not swallow a small word at its edge
+  ("her valour and" is not Valorant).
+- Of 20,000 everyday sentences (Tatoeba), with about 150 known names, two were changed: "pay Tom" to Paytm, and "Banh Mi" to the user's
+  "Bahn Mi".
+- A stretch with a yes, no or stop is never a name. Answers to questions and "stop" are judged by what was really heard, as before, and
+  what was heard goes along with a message in which a name was put right.
+- It takes about 5 ms for a sentence of six words and 25 ms for one of sixty, with 143 names (on a busy Mac).
+- Names in lists ("- Priya Sharma: the invoice") are expected with their first word, too.
+- "self-employment" became "self-improvement" for everybody, because of a correction made for one user. It now needs "mode" behind it.
+
+## D140: a long name is known by its sound (30 December 2026, changes D44 and D58)
+The rules for a misheard name were made for "Luna". "Deskvela" (D137) comes out as "Desquella", "Deskweller", "Deskwala" or "Desk
+veller", so the quick model alone let 2 of 42 calls through in Indian English voices, and nobody was told why nothing happened. Only
+Qwen3-ASR, which was told the name, saved most messages, but not above ten seconds, below one, or with little memory.
+
+- A name of at least about six sounds is now compared by them, one to three words together, more strictly if ordinary words were
+  understood. Short names such as "Luna" are compared by their letters as before.
+- It is enough that one of the two models understood the name or a "stop". In the text that does not count otherwise, somebody has to be
+  called clearly: "Luna at noon" may have been lunch. Whose voice it is is checked as before.
+- "No, stop!", "Hey, stop!" and "Just stop." stop her. Until now a "no", "hey" or "just" before it kept her going. "No, cancel it" is
+  still an answer and no stop.
+- Her name and the user's words are expected at once, and no longer only after all programs were found.
+- What the user corrected into her name counts as the name for "stop" as well, and so does what she learned, also at the end.
+- 24 calls that nothing was tuned on, in three of the app's voices: with the quick model alone 21 instead of 11 are heard, and 14 instead
+  of 0 in telephone sound. With both models it is 23 as before, and 22 instead of 20 in telephone sound.
+- The limits were set on 42 other calls, also in artificial voices. Of those, 41 instead of 37 are heard with both models, and 41 instead
+  of 2 with the quick one alone. That is how well the limits fit, not a result.
+- None of 100,000 everyday sentences (Tatoeba) was taken for a call. No real person has called her yet.
+
+## D141: hearing is measured with one command (30 December 2026)
+`uv run python ../tools/hearing.py` in `backend`. It downloads 351 recordings of 142 Indian speakers (Monsoon en-IN by Voice Arena, CC BY
+4.0: people talking freely on their phones; SD-QA, Apache 2.0: questions, many with a name), each with a checksum, and lets the app's
+own voices say sentences with names, ordinary sentences that sound like names, short answers and calls. No audio is in the repository.
+The recordings are in two parts without a common speaker: settings are chosen on `tune`, and `check` is for the result.
+
+Tried on the way and not taken:
+- The sound limit of the quick model. sherpa-onnx cuts at 7,600 instead of 8,000 Hz: with 8,000 the same (8.6 instead of 8.7 wrong
+  words in 100 on 108 questions).
+- The real sound of the room around a sentence instead of silence (9.0 instead of 8.7).
+- 0.2 seconds more at the end of a sentence (8.5 instead of 8.7), because the quick model then left out more full stops.
+- 0.4 or 0.6 seconds of the room after the last word, so that the quick model notices the end more often. It did not, and it ended more
+  sentences that were only interrupted: 30 to 36 instead of 21 in 100.
+
+## D142: typing and doors no longer hide quiet speech (30 December 2026, changes D46)
+Everything is made equally loud for the detector, compared with the loudest sound lately, and that was forgotten by only 0.5 % each
+32 ms. After some typing next to the microphone, quiet speech was silence beside it for many seconds. Now a sound fades ten times
+faster while nobody speaks (`FADES_FAST` in `listener.py`).
+
+- 12 recordings made quiet, after typing or a door: in 15 of 48 cases a part was lost, now in none. Of all 351 recordings (D141) as much
+  speech is kept as before (98 %), and in telephone sound a little more (94.4 instead of 93.5 %).
+- The price: in 212 seconds of nothing but typing, 6 instead of 1 pieces are taken for speech. They have no words, so nothing happens.
+- Not taken: remembering only voices (19 such pieces), and fading faster while somebody speaks, because then others in the room keep the
+  sentence open (6 instead of 1 of 7).

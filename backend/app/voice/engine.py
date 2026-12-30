@@ -19,6 +19,8 @@ import psutil
 
 from app.config import EXPECTED_WORDS, PROJECT_ROOT
 from app.voice.answers import decides_something
+from app.voice.cohere import Cohere
+from app.voice.names import Names, has
 from app.voice.speaking import KINDS, THREADS, VOICES, Speech, Voice, even
 
 log = logging.getLogger(__name__)
@@ -39,6 +41,9 @@ MOST_NAMES = 60
 # no more sentences were right.
 _EXACT_NAMES, _MOST_EXACT_NAMES = 12, 24
 _EXACT_FROM = 1.0  # seconds
+# Cohere Transcribe 2 Nano comes first if it is installed (D138). It is better at ordinary words,
+# too, so its whole text counts.
+_COHERE_NEEDS = int(2.4 * 1024**3)  # bytes of free memory. It takes about half of that
 # Cohere Transcribe: about half the errors of the others on recorded speech, but 3.6 GB of memory.
 # Not part of the pins, because voice works without it.
 _BEST = "sherpa-onnx-cohere-transcribe-14-lang-int8-2026-04-01"
@@ -48,8 +53,9 @@ _EXACT_UP_TO = 10.0  # it takes half as long as the speech, on all of the proces
 _EXACT_NEEDS = 3 * 1024**3  # bytes of free memory. It takes about half of that
 
 
-def choose(plain: str, exact: str, names: Iterable[str]) -> str:
-    """The quick text, unless only the exact one has an expected name."""
+def choose(plain: str, exact: str, names: Iterable[str], right: str = "") -> str:
+    """The quick text, unless only the exact one has an expected name. `right` is the quick text
+    with the names that it has by their sound: they are no reason to take all other words, too."""
     if not exact or len(exact) > 2 * len(plain) + 40:  # nothing, or it repeats itself
         return plain
     if any(char.isalpha() and ord(char) > 0x24F for char in exact):  # another alphabet
@@ -60,7 +66,8 @@ def choose(plain: str, exact: str, names: Iterable[str]) -> str:
     found = re.findall("|".join(sorted(known, key=len, reverse=True)), letters) if known else []
     if len(found) >= 4 and len("".join(found)) > 0.6 * len(letters):
         return plain
-    return exact if any(_has(exact, name) and not _has(plain, name) for name in names) else plain
+    missing = (name for name in names if not has(right or plain, name))
+    return exact if any(has(exact, name) for name in missing) else plain
 
 
 def sensible(plain: str, best: str) -> str:
@@ -68,13 +75,6 @@ def sensible(plain: str, best: str) -> str:
     if not best or len(best) > 2 * len(plain) + 40:
         return plain
     return plain if any(c.isalpha() and ord(c) > 0x24F for c in best) else best
-
-
-def _has(text: str, name: str) -> bool:
-    """As a word of its own. "VSCode" is "VS Code"."""
-    parts = [re.escape(part) for part in re.findall(r"[a-z0-9]+", name.lower())]
-    pattern = r"(?<![a-z0-9])" + r"[^a-z0-9]*".join(parts) + r"(?![a-z0-9])"
-    return bool(parts) and re.search(pattern, text.lower()) is not None
 
 
 def _vocabulary(folder: Path) -> Path:
@@ -110,9 +110,11 @@ class SpeechEngine:
         self._stale: Callable[[], bool] | None = None  # see early()
         self._speech: tuple[str, Speech] | None = None  # its part, and the loaded voice
         self._names = list(EXPECTED_WORDS)
+        self.names = Names()  # the same and more, to find them in a text by their sound
         self._wanted = _EXACT_NAMES  # how many of them the exact model is told
         self._exact: Any = None  # the model that checks longer sentences
-        self._is_best = False  # whether that is the best one
+        self._is_best = False  # whether that is one of Cohere's, whose text counts
+        self._is_large = False  # and the large one of them
         self._plain = ""  # what the quick model wrote last
         self.second = ""  # what the other model wrote, for a second opinion
 
@@ -123,16 +125,22 @@ class SpeechEngine:
     def installed(self) -> bool:
         """A voice may be missing as long as there is another one."""
         spoken = {voice.part for voice in VOICES.values()}
-        needed = (part for part in PINS if part not in spoken | {"listen_exact"})
+        needed = (part for part in PINS if part not in spoken | {"listen_exact", "listen_cohere"})
         return all(self._path(part).exists() for part in needed) and bool(self.voices)
 
     @property
     def exact_installed(self) -> bool:
-        return self._path("listen_exact").exists()
+        return self._cohere_installed or self._path("listen_exact").exists()
+
+    @property
+    def _cohere_installed(self) -> bool:
+        return self._path("listen_cohere").exists()
 
     def expect(self, names: Iterable[str], own: int = 0) -> None:
         """Names that are likely to be said, those of the user first: `own` says how many.
-        The model would print errors about other characters."""
+        The model would print errors about other characters. Not for the event loop."""
+        names = list(names)
+        self.names = Names(names)
         plain = (" ".join(re.findall(r"[A-Za-z0-9]+", name)) for name in names)
         self._names = list(dict.fromkeys(filter(None, plain)))[:MOST_NAMES]
         self._wanted = min(max(own, _EXACT_NAMES), _MOST_EXACT_NAMES)
@@ -143,17 +151,21 @@ class SpeechEngine:
 
     def load(self, chosen: str, precise: bool = False, best: bool = False) -> None:
         with self.hearing:
-            if best and self.best_installed and not self._is_best:
+            if best and self.best_installed and not self._is_large:
                 self._load_best()
-            if precise and self._exact is None and self.exact_installed:
+            if precise and self._exact is None and self._cohere_installed:
+                self._load_cohere()
+            if precise and self._exact is None and self._path("listen_exact").exists():
                 self._load_exact()
+            if not self.names:
+                self.expect(self._names)
             _ = (self._recognizer, self._speaker)
         self.speak("Ready.", chosen, 1.0)  # the first sentence takes longer than the next ones
 
     def unload(self) -> None:
         with self.hearing, self._speaking:
             self._speech = self._exact = None
-            self._is_best = False
+            self._is_best = self._is_large = False
             for name in ("_recognizer", "_speaker"):
                 self.__dict__.pop(name, None)
 
@@ -175,8 +187,22 @@ class SpeechEngine:
             log.exception("The best model could not be loaded")
             return
         self.__dict__.pop("_recognizer", None)
-        self._exact, self._is_best = model, True
+        self._exact, self._is_best, self._is_large = model, True, True
         log.info("The best speech model is listening")
+
+    def _load_cohere(self) -> None:
+        if (free := psutil.virtual_memory().available) < _COHERE_NEEDS:
+            log.warning(
+                "Only %.1f GB of memory are free: the quick model listens alone", free / 1e9
+            )
+            return
+        try:
+            model = Cohere(self._path("listen_cohere"), _BEST_THREADS)
+        except Exception:  # the others can listen
+            log.exception("The small Cohere model could not be loaded")
+            return
+        self.__dict__.pop("_recognizer", None)  # beside this one it works in another way
+        self._exact, self._is_best = model, True
 
     def _load_exact(self) -> None:
         import sherpa_onnx
@@ -290,10 +316,10 @@ class SpeechEngine:
             # Alone, the best model is no better here: 13 of 44 pieces of real speech were right,
             # and 17 with the quick one. But together 18, so the other text goes along.
             if self._is_best and not decides_something(plain):
-                self.second = _text(self._exact, self._exact.create_stream(), sound)
+                self.second = self._best_text(sound)
             return plain
         if self._is_best:  # it takes no list of names, and knows most of them
-            best = _text(self._exact, self._exact.create_stream(), sound)
+            best = self._best_text(sound)
             text = sensible(plain, best)
             self.second = best if text == plain else plain
             return text
@@ -304,9 +330,14 @@ class SpeechEngine:
         # Chinese, or nothing at all. The user only speaks English to this app.
         stream.set_option("language", "English")
         exact = _text(self._exact, stream, sound)
-        text = choose(plain, exact, names)
+        text = choose(plain, exact, names, self.names.repair(plain))
         self.second = exact if text == plain else plain
         return text
+
+    def _best_text(self, sound: np.ndarray) -> str:
+        if self._is_large:
+            return _text(self._exact, self._exact.create_stream(), sound)
+        return self._exact.hear(sound, self._stale or (lambda: False))
 
     def voice_print(self, samples: np.ndarray) -> np.ndarray:
         stream = self._speaker.create_stream()

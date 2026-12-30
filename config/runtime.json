@@ -14,7 +14,13 @@
       "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming.tar.bz2",
       "sha256": "b27b56caa981ab573c6768ba1fb54a00775b34634ac69d8950059f0b3f790eeb"
     },
+    "listen_cohere": {
+      "name": "sherpa-onnx-cohere-transcribe-2.0-nano-int8",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-cohere-transcribe-2.0-nano-int8.tar.bz2",
+      "sha256": "9ebcb7a6e2717f685111d515e39e872bc54e9c2bd45c2b16a52e8b619b9cafb3"
+    },
     "listen_exact": {
+      "replaced_by": "listen_cohere",
       "name": "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25",
       "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2",
       "sha256": "393f8a14e2f5fb96746aaab342997a40641001fbd5bf9592a080a8329178ee96"

@@ -348,10 +348,10 @@ If a step fails, she gets the reason and tries another way, up to a limit. For b
 flowchart LR
     mic["Microphone"] --> cut["Find sentences<br/>Silero VAD, begins<br/>during the pause"]
     cut --> quick["Quick recognition<br/>Parakeet"]
-    cut --> exact["Exact recognition<br/>Qwen3-ASR or Cohere"]
+    cut --> exact["Exact recognition<br/>Cohere Transcribe 2 Nano"]
     quick --> name{"For Deskvela?"}
     exact --> name
-    name -->|"yes"| fix["Your words and<br/>corrections"]
+    name -->|"yes"| fix["Your words, corrections,<br/>names by their sound"]
     name -->|"no"| forget["Thrown away"]
     fix --> model["Claude or ChatGPT"]
     model --> split["Split into<br/>speakable pieces"]
@@ -363,6 +363,8 @@ flowchart LR
   compare microphones or to practise.
 - She starts to understand during the pause after your sentence and begins to speak with the first short piece of the answer.
 - Hard cases go to the AI in both versions, so it can judge which one was meant.
+- A name that she knows (your words, your programs, names from her last answers) is recognised by its sound: "clawed code" is
+  Claude Code. Ordinary words are left alone.
 - A spoken "yes" to a question is compared with fixed phrases on the laptop. The AI does not decide whether you agreed.
 
 ### 4. How she sees a window
@@ -427,7 +429,7 @@ backend/app
 - **Manner and permission are separate.** Changing how she talks can never change what she may do.
 - **Nothing stays behind.** Quitting the app also ends its backend and all of its helper programs.
 
-The reasons are in [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md), with 136 numbered decisions.
+The reasons are in [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md), with 142 numbered decisions.
 
 ## Safety and privacy
 
@@ -589,7 +591,7 @@ Measured one by one on one laptop (Ryzen 5 7235HS, 24 GB of memory), with record
 - Programs that run as administrator cannot be controlled
 - There is no installer yet, and the installation was not tried on a fresh computer
 - The program calls itself "Personal AI" in its window and folders
-- How well the name "Deskvela" is heard has not been tried with a real voice
+- How well the name "Deskvela" is heard has only been tried with artificial voices (23 of 24 calls)
 
 ## Docs
 

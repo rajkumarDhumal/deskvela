@@ -153,7 +153,8 @@ def understand(voice: VoiceService, wanted: str, sound: bytes) -> Sample:
     listener = Listener(voice.engine, voice.print)
     listener.asking = wanted in ANSWERS
     sentences = listener.feed(sound + SILENCE)
-    text = " ".join(sentence.text for sentence in sentences)
+    names = voice.engine.names
+    text = " ".join(names.repair(s.text, s.second or s.plain) for s in sentences)
     return Sample(
         text,
         word_errors(wanted, text),
@@ -186,6 +187,8 @@ async def begin(request: Request) -> dict[str, Any]:
     chosen = settings()
     comparison.name = chosen.name
     await voice.work(voice.engine.load, chosen.voice, chosen.precise, chosen.best)
+    if not voice.listening:  # while she listens, she is told more names than these
+        await voice.work(voice.engine.expect, chosen.expected, len(chosen.expected))
     return {"sentences": [comparison.text(number) for number in range(len(ALL))]}
 
 

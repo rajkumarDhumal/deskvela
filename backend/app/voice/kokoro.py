@@ -48,7 +48,7 @@ def in_its_alphabet(sounds: str) -> str:
 class Kokoro:
     def __init__(self, folder: Path) -> None:
         import onnxruntime
-        from piper_tts.phonemize_espeak import EspeakPhonemizer
+        from piper_tts.phonemize_espeak import ESPEAK_LOCK, EspeakPhonemizer
 
         onnxruntime.disable_telemetry_events()
         options = onnxruntime.SessionOptions()
@@ -62,7 +62,7 @@ class Kokoro:
         self._model = onnxruntime.InferenceSession(
             str(folder / "model.onnx"), options, providers=["CPUExecutionProvider"]
         )
-        self._phonemizer = EspeakPhonemizer()
+        self._phonemizer, self._alone = EspeakPhonemizer(), ESPEAK_LOCK
         lines = (folder / "tokens.txt").read_text("utf-8").splitlines()
         self._numbers = {line.rpartition(" ")[0]: int(line.rpartition(" ")[2]) for line in lines}
         self._styles = np.memmap(folder / "voices.bin", np.float32, "r").reshape(
@@ -70,7 +70,8 @@ class Kokoro:
         )
 
     def sounds(self, sentence: str) -> str:
-        parts = self._phonemizer.phonemize("en-us", sentence)
+        with self._alone:  # names are compared by their sound while she speaks
+            parts = self._phonemizer.phonemize("en-us", sentence)
         return in_its_alphabet(" ".join(her_name("".join(part)) for part in parts))
 
     def one(self, sentence: str, number: int, speed: float) -> np.ndarray:
